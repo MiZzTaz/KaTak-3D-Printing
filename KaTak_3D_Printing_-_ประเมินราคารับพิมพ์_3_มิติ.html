@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaTak 3D Printing — ประเมินราคารับพิมพ์ 3 มิติ</title>
+  <!-- Google Fonts: Chakra Petch & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #070F1C;
+      --bg-card: #0F1B2E;
+      --bg-card-2: #132238;
+      --border: #1E3552;
+      --border-strong: #2B4C73;
+      --cyan: #19C8E6;
+      --cyan-light: #22D3EE;
+      --cyan-soft: rgba(25, 200, 230, 0.12);
+      --orange: #F96B27;
+      --orange-light: #FF7A38;
+      --orange-soft: rgba(249, 107, 39, 0.14);
+      --mint: #34D399;
+      --mint-soft: rgba(52, 211, 153, 0.12);
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font-display: 'Chakra Petch', 'Noto Sans Thai', sans-serif;
+      --font-body: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-main);
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 92px;
+    }
+
+    @media (min-width: 980px) {
+      body {
+        padding-bottom: 0;
+      }
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ================= HERO BANNER ================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 18% 28%, rgba(249, 107, 39, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(25, 200, 230, 0.20), transparent 44%),
+        linear-gradient(180deg, #091526 0%, #070F1C 100%);
+      padding: 36px 0 42px;
+    }
+
+    /* Subtle perspective blueprint grid */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .hero-grid::before {
+      content: '';
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: -35%;
+      height: 110%;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(25, 200, 230, 0.16) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(0deg, rgba(25, 200, 230, 0.16) 0 1px, transparent 1px 44px);
+      transform: perspective(520px) rotateX(62deg);
+      transform-origin: center bottom;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 85%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 85%);
+    }
+
+    .hero-deco {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+    .hero-deco.left { top: 18px; left: 24px; }
+    .hero-deco.right { top: 20px; right: 24px; }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .logo-badge {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 14px rgba(25, 200, 230, 0.28));
+    }
+
+    .brand-wordmark {
+      text-align: left;
+      line-height: 1.02;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2.4vw, 1.35rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--orange-light);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .wave-bars span {
+      display: block;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--mint);
+    }
+    .wave-bars span:nth-child(1) { height: 6px; }
+    .wave-bars span:nth-child(2) { height: 14px; }
+    .wave-bars span:nth-child(3) { height: 9px; }
+    .wave-bars span:nth-child(4) { height: 15px; }
+
+    .hero-tagline {
+      max-width: 680px;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--orange) 0%, #E05515 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px -4px rgba(249, 107, 39, 0.45);
+    }
+
+    .btn-orange:hover {
+      background: linear-gradient(135deg, var(--orange-light) 0%, var(--orange) 100%);
+    }
+
+    .btn-cyan-outline {
+      background: rgba(25, 200, 230, 0.08);
+      color: var(--cyan-light);
+      border-color: rgba(25, 200, 230, 0.55);
+    }
+
+    .btn-cyan-outline:hover {
+      background: rgba(25, 200, 230, 0.18);
+      border-color: var(--cyan-light);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card-2);
+      color: var(--text-sub);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ================= MAIN LAYOUT ================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 980px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
+        gap: 24px;
+        margin-top: 28px;
+      }
+    }
+
+    .steps-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: rgba(15, 27, 46, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan) 0%, #0EA5B7 100%);
+      color: #06101E;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #081222;
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 10px;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card-2);
+      color: var(--cyan-light);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(25, 200, 230, 0.35);
+    }
+
+    /* ================= DROPZONE & 3D PREVIEW ================= */
+    .dropzone {
+      border: 2px dashed rgba(25, 200, 230, 0.45);
+      border-radius: 14px;
+      background: rgba(8, 18, 34, 0.72);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over {
+      border-color: var(--cyan-light);
+      background: var(--cyan-soft);
+      box-shadow: 0 0 22px -6px rgba(25, 200, 230, 0.35);
+    }
+
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(25, 200, 230, 0.14);
+      border: 1px solid rgba(25, 200, 230, 0.35);
+      color: var(--cyan-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    }
+
+    .drop-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .drop-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      display: none;
+    }
+    .alert-box.show { display: block; }
+    .alert-err {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #FCA5A5;
+    }
+
+    .file-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+
+    .file-item-name {
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .file-item-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-remove {
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preview-box {
+      margin-top: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #060D18;
+      display: none;
+    }
+
+    .preview-box.show {
+      display: block;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0B1627;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .preview-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 7px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      font-size: 0.76rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan-light);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 230px;
+    }
+
+    canvas#preview3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas#preview3d:active { cursor: grabbing; }
+
+    .preview-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0B1627;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Strength Selector */
+    .strength-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .strength-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .choice-card {
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-card:hover {
+      border-color: rgba(25, 200, 230, 0.55);
+    }
+
+    .choice-card.active {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      box-shadow: 0 0 0 1px rgba(25, 200, 230, 0.25);
+    }
+
+    .choice-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .choice-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ================= MANUAL SIZE PRESETS ================= */
+    .size-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .size-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .collapsible-toggle {
+      margin-top: 14px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #081222;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-sub);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .manual-slicer {
+      margin-top: 10px;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      background: #081222;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .manual-slicer.show {
+      display: grid;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #081222;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(25, 200, 230, 0.18);
+    }
+
+    /* ================= MATERIAL CARDS ================= */
+    .mat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 520px) {
+      .mat-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mat-card {
+      position: relative;
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .mat-card:hover {
+      border-color: rgba(249, 107, 39, 0.55);
+    }
+
+    .mat-card.active {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      box-shadow: 0 0 18px -6px rgba(249, 107, 39, 0.45);
+    }
+
+    .mat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mat-name {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .mat-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(25, 200, 230, 0.14);
+      color: var(--cyan-light);
+      border: 1px solid rgba(25, 200, 230, 0.3);
+      white-space: nowrap;
+    }
+
+    .mat-badge.asa {
+      background: rgba(249, 107, 39, 0.18);
+      color: #FDBA74;
+      border-color: rgba(249, 107, 39, 0.45);
+    }
+
+    .mat-desc {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    .mat-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .mat-heat {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .mat-price {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--orange-light);
+    }
+
+    .check-dot {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .mat-card.active .check-dot {
+      display: inline-flex;
+    }
+
+    /* ================= COLOR SWATCHES ================= */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-sub);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* ================= QUANTITY ================= */
+    .qty-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #081222;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:hover {
+      background: #1D3352;
+      color: var(--cyan-light);
+    }
+
+    .qty-input {
+      width: 58px;
+      height: 44px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: #081222;
+      color: var(--text-main);
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .qty-input:focus { outline: none; }
+
+    .qty-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-btn {
+      min-width: 42px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-sub);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .q-btn.active {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      color: var(--cyan-light);
+    }
+
+    .mint-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--mint);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .mint-badge.show {
+      display: inline-flex;
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= SUMMARY PANEL ================= */
+    .summary-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 980px) {
+      .summary-col {
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    .price-hero-box {
+      border-radius: 14px;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(249, 107, 39, 0.14) 0%, rgba(25, 200, 230, 0.10) 100%);
+      border: 1px solid rgba(249, 107, 39, 0.38);
+      margin-bottom: 14px;
+    }
+
+    .price-label {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .price-big {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .price-big span {
+      color: var(--orange-light);
+    }
+
+    .price-unit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--cyan-light);
+      font-weight: 600;
+    }
+
+    .min-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(25, 200, 230, 0.11);
+      border: 1px solid rgba(25, 200, 230, 0.35);
+      color: #BAE6FD;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .min-banner.show {
+      display: block;
+    }
+
+    .sum-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sum-key { color: var(--text-muted); flex-shrink: 0; }
+    .sum-val { color: var(--text-main); font-weight: 600; text-align: right; word-break: break-word; }
+
+    .sum-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ================= FAQ ================= */
+    .faq-section {
+      margin-top: 32px;
+    }
+
+    .faq-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    details.faq-item summary {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: '+';
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--cyan-light);
+    }
+    details.faq-item[open] summary::after { content: '−'; color: var(--orange-light); }
+
+    details.faq-item p {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      line-height: 1.65;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      margin-top: 36px;
+      border-top: 1px solid var(--border);
+      background: #060D18;
+      padding: 24px 0;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin: 10px 0;
+    }
+
+    .footer-links a {
+      color: var(--cyan-light);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+
+    /* ================= MOBILE STICKY BAR ================= */
+    .mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(7, 15, 28, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 980px) {
+      .mobile-bar { display: none; }
+    }
+
+    .mob-price {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--orange-light);
+      line-height: 1.1;
+    }
+
+    .mob-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #132238;
+      color: var(--text-main);
+      border: 1px solid var(--cyan);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    @media (min-width: 980px) { .toast { bottom: 24px; } }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .print-only { display: none; }
+
+    /* ================= PRINT STYLESHEET ================= */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        padding: 0 !important;
+      }
+      .hero, .steps-col, .faq-section, .mobile-bar, .toast, .btn-stack, .site-footer {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #0F172A;
+      }
+      .main-grid {
+        display: block !important;
+        margin-top: 0 !important;
+      }
+      .summary-col {
+        position: static !important;
+      }
+      .card {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        color: #0F172A !important;
+      }
+      .price-hero-box {
+        background: #F8FAFC !important;
+        border: 1px solid #94A3B8 !important;
+      }
+      .step-title, .sum-val, .price-big, .price-label, .sum-key, .price-unit-row {
+        color: #0F172A !important;
+      }
+      .price-big span {
+        color: #C2410C !important;
+      }
+      .min-banner {
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
+        border-color: #94A3B8 !important;
+      }
+      .sum-list {
+        border-color: #CBD5E1 !important;
+      }
+      .sum-note {
+        color: #475569 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Print-Only Header -->
+  <div class="print-only container" style="padding-top: 16px;">
+    <h1 class="font-display" style="font-size: 1.6rem; color: #0F172A;">KaTak 3D Printing — ใบประเมินราคาเบื้องต้น</h1>
+    <p style="font-size: 0.85rem; color: #475569;" id="print-date"></p>
+  </div>
+
+  <!-- Hero Banner -->
+  <header class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <!-- Subtle Geometric Polyhedron Decorations -->
+    <svg class="hero-deco left" width="90" height="90" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <polygon points="50,6 92,30 92,70 50,94 8,70 8,30" stroke="#19C8E6" stroke-width="1.5"/>
+      <polyline points="50,6 50,50 92,70" stroke="#19C8E6" stroke-width="1"/>
+      <polyline points="50,50 8,70" stroke="#19C8E6" stroke-width="1"/>
+      <polyline points="8,30 50,50 92,30" stroke="#19C8E6" stroke-width="1"/>
+    </svg>
+    <svg class="hero-deco right" width="84" height="84" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <polygon points="50,10 88,50 50,90 12,50" stroke="#F96B27" stroke-width="1.5"/>
+      <polygon points="50,24 74,50 50,76 26,50" stroke="#19C8E6" stroke-width="1.2"/>
+    </svg>
+
+    <div class="container hero-inner">
+      <div class="brand-lockup">
+        <!-- Custom SVG Emblem inspired by KaTak Rooster on 3D Print Bed -->
+        <svg class="logo-badge" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="โลโก้ KaTak 3D Printing">
+          <circle cx="50" cy="50" r="46" fill="#0B1627" stroke="#19C8E6" stroke-width="2.5"/>
+          <!-- Sunburst rays -->
+          <path d="M50 12 L50 22 M22 26 L30 33 M78 26 L70 33 M14 50 L24 50 M86 50 L76 50" stroke="#F96B27" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+          <!-- 3D Print Bed -->
+          <polygon points="22,74 50,62 78,74 50,86" fill="#0F2A40" stroke="#22D3EE" stroke-width="2"/>
+          <polyline points="33,74 50,67 67,74" stroke="#19C8E6" stroke-width="1.2" opacity="0.7"/>
+          <!-- Stylized Rooster Mascot -->
+          <path d="M40 69 C39 58 43 49 52 49 C57 49 61 52 62 56 L67 54 L63 60 C62 65 57 70 48 70 Z" fill="#F8FAFC"/>
+          <!-- Tail feathers -->
+          <path d="M40 62 C31 58 29 48 35 45 C33 50 36 55 42 57" fill="#F96B27"/>
+          <path d="M39 65 C29 63 27 56 32 52 C32 56 35 60 41 61" fill="#E04F16"/>
+          <!-- Comb & Beak -->
+          <path d="M51 49 C51 44 55 42 57 46 C59 42 63 44 61 49 Z" fill="#F96B27"/>
+          <polygon points="61,51 67,53 62,56" fill="#FF9F1C"/>
+          <!-- Eye -->
+          <circle cx="57" cy="52" r="1.4" fill="#070F1C"/>
+        </svg>
+
+        <div class="brand-wordmark">
+          <div class="brand-title">KaTak</div>
+          <div class="brand-subtitle">
+            3D Printing
+            <span class="wave-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-tagline">
+        บริการรับพิมพ์งาน 3 มิติ (3D Printing) รับผลิตชิ้นงานต้นแบบ อะไหล่ และงานสั่งทำตามแบบ ส่งไฟล์เพื่อประเมินราคาเบื้องต้นได้ทันที
+      </p>
+
+      <div class="hero-actions">
+        <a href="#step-1" class="btn btn-orange">เริ่มประเมินราคา / อัปโหลดไฟล์</a>
+        <button type="button" class="btn btn-cyan-outline" id="btn-hero-sample">ลองดูตัวอย่างชิ้นงาน</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="main-grid">
+
+      <!-- Left Column: Steps 1 & 2 -->
+      <div class="steps-col">
+
+        <!-- Step 1: Upload File or Choose Size -->
+        <section class="card" id="step-1" aria-labelledby="step1-title">
+          <div class="step-head">
+            <span class="step-num">1</span>
+            <h2 class="step-title" id="step1-title">ส่งไฟล์ชิ้นงาน หรือเลือกขนาดคร่าวๆ</h2>
+          </div>
+
+          <div class="seg-tabs" role="tablist">
+            <button type="button" class="seg-btn active" id="tab-file-btn" role="tab" aria-selected="true">อัปโหลดไฟล์ (.STL / .3MF)</button>
+            <button type="button" class="seg-btn" id="tab-manual-btn" role="tab" aria-selected="false">ไม่มีไฟล์ / เลือกขนาด</button>
+          </div>
+
+          <!-- Tab A: File Upload -->
+          <div id="panel-file">
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="อัปโหลดไฟล์ STL หรือ 3MF">
+              <input type="file" id="file-input" accept=".stl,.3mf" multiple class="hidden" />
+              <div class="drop-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="drop-title">ลากไฟล์ .STL หรือ .3MF มาวางที่นี่ หรือกดเพื่อเลือกไฟล์</div>
+              <div class="drop-sub">ไฟล์ถูกวิเคราะห์บนเครื่องของคุณเท่านั้น ไม่อัปโหลดขึ้นเซิร์ฟเวอร์</div>
+            </div>
+
+            <div style="margin-top: 10px; display: flex; justify-content: center;">
+              <button type="button" class="btn btn-ghost" id="btn-sample-cube" style="min-height: 38px; font-size: 0.82rem; padding: 6px 14px;">
+                ลองดูตัวอย่างชิ้นงาน (5×5×5 ซม.)
+              </button>
+            </div>
+
+            <div class="alert-box alert-err" id="file-error" role="alert"></div>
+
+            <!-- Uploaded file list -->
+            <div class="file-list" id="file-list"></div>
+
+            <!-- 3D Preview -->
+            <div class="preview-box" id="preview-box">
+              <div class="preview-toolbar">
+                <span id="preview-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">ตัวอย่าง 3D</span>
+                <div class="preview-btns">
+                  <button type="button" class="mini-btn" id="btn-zoom-in" title="ซูมเข้า">+</button>
+                  <button type="button" class="mini-btn" id="btn-zoom-out" title="ซูมออก">−</button>
+                  <button type="button" class="mini-btn" id="btn-reset-view">รีเซ็ตมุม</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="preview3d"></canvas>
+              </div>
+              <div class="preview-footer tabular">
+                <span id="preview-dims">ขนาด: —</span>
+                <span id="preview-vol">ปริมาตรสุทธิ: —</span>
+              </div>
+            </div>
+
+            <!-- Strength selector (for file mode) -->
+            <div id="strength-wrap" style="margin-top: 14px;">
+              <span class="field-label">ระดับความแข็งแรงที่ต้องการ</span>
+              <div class="strength-grid" id="strength-grid">
+                <button type="button" class="choice-card" data-strength="standard">
+                  <div class="choice-title">มาตรฐาน</div>
+                  <div class="choice-sub">งานทั่วไป / ตั้งโชว์</div>
+                </button>
+                <button type="button" class="choice-card active" data-strength="strong">
+                  <div class="choice-title">แข็งแรง (แนะนำ)</div>
+                  <div class="choice-sub">อะไหล่ / ใช้งานจริง</div>
+                </button>
+                <button type="button" class="choice-card" data-strength="heavy">
+                  <div class="choice-title">ทนพิเศษ</div>
+                  <div class="choice-sub">รับแรงสูง / เนื้อแน่น</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab B: Manual Size -->
+          <div id="panel-manual" class="hidden">
+            <span class="field-label">เลือกขนาดชิ้นงานคร่าวๆ</span>
+            <div class="size-grid" id="size-grid">
+              <button type="button" class="choice-card" data-g="20" data-h="1" data-label="ชิ้นเล็ก / คลิปล็อก">
+                <div class="choice-title">ชิ้นเล็ก / คลิปล็อก</div>
+                <div class="choice-sub tabular">ประมาณ 20 ก. • ~1 ชม.</div>
+              </button>
+              <button type="button" class="choice-card" data-g="50" data-h="2.5" data-label="ขนาดกลาง / ขายึด">
+                <div class="choice-title">ขนาดกลาง / ขายึด</div>
+                <div class="choice-sub tabular">ประมาณ 50 ก. • ~2.5 ชม.</div>
+              </button>
+              <button type="button" class="choice-card active" data-g="100" data-h="4" data-label="ขนาดใหญ่ / ฝาครอบ">
+                <div class="choice-title">ขนาดใหญ่ / ฝาครอบ</div>
+                <div class="choice-sub tabular">ประมาณ 100 ก. • ~4 ชม.</div>
+              </button>
+              <button type="button" class="choice-card" data-g="250" data-h="10" data-label="ใหญ่พิเศษ / โครงยึด">
+                <div class="choice-title">ใหญ่พิเศษ / โครงยึด</div>
+                <div class="choice-sub tabular">ประมาณ 250 ก. • ~10 ชม.</div>
+              </button>
+              <button type="button" class="choice-card" data-g="500" data-h="20" data-label="เต็มฐานพิมพ์">
+                <div class="choice-title">เต็มฐานพิมพ์</div>
+                <div class="choice-sub tabular">ประมาณ 500 ก. • ~20 ชม.</div>
+              </button>
+            </div>
+
+            <button type="button" class="collapsible-toggle" id="btn-toggle-slicer">
+              <span>ระบุน้ำหนักและเวลาจาก Slicer เอง</span>
+              <span id="slicer-chevron">▾</span>
+            </button>
+            <div class="manual-slicer" id="manual-slicer">
+              <div>
+                <label class="field-label" for="manual-g">น้ำหนักต่อชิ้น (กรัม)</label>
+                <input type="number" id="manual-g" class="input tabular" min="1" max="5000" step="1" value="100" />
+              </div>
+              <div>
+                <label class="field-label" for="manual-h">เวลาพิมพ์ต่อชิ้น (ชม.)</label>
+                <input type="number" id="manual-h" class="input tabular" min="0.1" max="200" step="0.1" value="4" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Material, Color & Quantity -->
+        <section class="card" id="step-2" aria-labelledby="step2-title">
+          <div class="step-head">
+            <span class="step-num">2</span>
+            <h2 class="step-title" id="step2-title">เลือกวัสดุ สี และจำนวนชิ้น</h2>
+          </div>
+
+          <span class="field-label">เปรียบเทียบวัสดุและราคาประเมินสดๆ</span>
+          <div class="mat-grid" id="mat-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <span class="field-label">เลือกสีชิ้นงาน</span>
+          <div class="swatch-row" id="swatch-row">
+            <button type="button" class="swatch-btn active" data-color="ดำ"><span class="dot" style="background:#111827;"></span> ดำ</button>
+            <button type="button" class="swatch-btn" data-color="ขาว"><span class="dot" style="background:#F8FAFC;"></span> ขาว</button>
+            <button type="button" class="swatch-btn" data-color="เทา"><span class="dot" style="background:#64748B;"></span> เทา</button>
+            <button type="button" class="swatch-btn" data-color="ส้ม"><span class="dot" style="background:#F96B27;"></span> ส้ม</button>
+            <button type="button" class="swatch-btn" data-color="แดง"><span class="dot" style="background:#EF4444;"></span> แดง</button>
+            <button type="button" class="swatch-btn" data-color="น้ำเงิน/ฟ้า"><span class="dot" style="background:#19C8E6;"></span> น้ำเงิน/ฟ้า</button>
+            <button type="button" class="swatch-btn" data-color="สีอื่น (สอบถามทางแชท)"><span class="dot" style="background:conic-gradient(#F96B27,#34D399,#19C8E6,#F96B27);"></span> สีอื่น (สอบถามทางแชท)</button>
+          </div>
+
+          <span class="field-label">จำนวนชิ้น (พิมพ์พร้อมกันในรอบเดียวคุ้มกว่า)</span>
+          <div class="qty-bar">
+            <div class="stepper">
+              <button type="button" class="step-btn" id="qty-minus" aria-label="ลดจำนวน">−</button>
+              <input type="number" id="qty-input" class="qty-input tabular" min="1" max="500" value="1" aria-label="จำนวนชิ้น" />
+              <button type="button" class="step-btn" id="qty-plus" aria-label="เพิ่มจำนวน">+</button>
+            </div>
+            <div class="qty-presets" id="qty-presets">
+              <button type="button" class="q-btn active" data-q="1">1</button>
+              <button type="button" class="q-btn" data-q="3">3</button>
+              <button type="button" class="q-btn" data-q="5">5</button>
+              <button type="button" class="q-btn" data-q="10">10</button>
+            </div>
+          </div>
+
+          <div class="mint-badge tabular" id="save-badge">ประหยัดเฉลี่ยชิ้นละ 0 บาท เมื่อพิมพ์พร้อมกัน</div>
+
+          <div class="opt-grid">
+            <input type="text" id="cust-contact" class="input" placeholder="ชื่อผู้ติดต่อ / รุ่นรถ (ไม่บังคับ)" maxlength="100" />
+            <textarea id="cust-note" class="textarea" placeholder="หมายเหตุถึงร้าน เช่น ใช้ติดในรถ, ต้องการผิวเรียบ, นัดรับเอง" maxlength="300"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Step 3 Sticky Summary -->
+      <aside class="summary-col" id="step-3">
+        <section class="card" aria-labelledby="step3-title">
+          <div class="step-head">
+            <span class="step-num" style="background: linear-gradient(135deg, var(--orange), #E05515); color: #fff;">3</span>
+            <h2 class="step-title" id="step3-title">สรุปราคาประเมิน</h2>
+          </div>
+
+          <div class="price-hero-box">
+            <div class="price-label">ราคารวมโดยประมาณ</div>
+            <div class="price-big tabular"><span id="out-total">221</span> ฿</div>
+            <div class="price-unit-row tabular">
+              <span id="out-unit">เฉลี่ยชิ้นละ 221 ฿</span>
+              <span id="out-time-badge" style="color: var(--mint);">~4.0 ชม. พิมพ์</span>
+            </div>
+          </div>
+
+          <div class="min-banner" id="min-banner">
+            ราคาขั้นต่ำต่อออเดอร์ <strong>120 บาท</strong> — เพิ่มจำนวนชิ้นในรอบเดียวกันจะคุ้มค่ามาก
+          </div>
+
+          <div class="sum-list">
+            <div class="sum-row">
+              <span class="sum-key">ไฟล์ / ขนาด</span>
+              <span class="sum-val" id="sum-job">ขนาดใหญ่ / ฝาครอบ</span>
+            </div>
+            <div class="sum-row" id="sum-strength-row">
+              <span class="sum-key">ความแข็งแรง</span>
+              <span class="sum-val" id="sum-strength">แข็งแรง (แนะนำ)</span>
+            </div>
+            <div class="sum-row">
+              <span class="sum-key">วัสดุ + สี</span>
+              <span class="sum-val" id="sum-mat-color">ASA • ดำ</span>
+            </div>
+            <div class="sum-row">
+              <span class="sum-key">น้ำหนักโดยประมาณ</span>
+              <span class="sum-val tabular" id="sum-weight">100 ก.</span>
+            </div>
+            <div class="sum-row">
+              <span class="sum-key">จำนวนชิ้น</span>
+              <span class="sum-val tabular" id="sum-qty">1 ชิ้น</span>
+            </div>
+            <div class="sum-row">
+              <span class="sum-key">ระยะเวลาผลิตโดยประมาณ</span>
+              <span class="sum-val tabular" id="sum-lead">~1–2 วันทำการ (~4.0 ชม. พิมพ์)</span>
+            </div>
+          </div>
+
+          <p class="sum-note">
+            ราคาประเมินเบื้องต้น ยังไม่รวมค่าจัดส่งและค่าออกแบบ/แก้ไขไฟล์ (หากมี) ร้านจะตรวจสอบไฟล์และยืนยันราคาก่อนเริ่มพิมพ์
+          </p>
+
+          <div class="btn-stack">
+            <button type="button" class="btn btn-orange btn-full" id="btn-copy">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              คัดลอกสรุปส่งทางแชท / LINE
+            </button>
+            <div class="btn-pair">
+              <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="btn btn-cyan-outline" id="link-fb" style="font-size:0.84rem; padding: 8px 10px;">
+                ทักแชทเพจ
+              </a>
+              <a href="https://line.me/ti/p/~" target="_blank" rel="noopener noreferrer" class="btn btn-cyan-outline" id="link-line" style="font-size:0.84rem; padding: 8px 10px;">
+                ส่งไฟล์ทาง LINE
+              </a>
+            </div>
+            <button type="button" class="btn btn-ghost btn-full" id="btn-print" style="min-height: 40px; font-size: 0.84rem;">
+              บันทึกใบประเมิน (PDF)
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" aria-labelledby="faq-title">
+      <h2 class="faq-title" id="faq-title">คำถามที่พบบ่อย</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>ต้องส่งไฟล์แบบไหน / ถ้าไม่มีไฟล์ทำอย่างไร?</summary>
+          <p>ทางร้านรองรับไฟล์ .STL และ .3MF ครับ สามารถกดอัปโหลดเพื่อดูราคาเบื้องต้นและแนบไฟล์ส่งทางแชทเพจหรือ LINE ได้เลย หากยังไม่มีไฟล์ สามารถส่งรูปถ่ายชิ้นงานจริงพร้อมวัดขนาดกว้าง × ยาว × สูงมาให้ทางร้านช่วยประเมินหรือออกแบบให้ได้ครับ</p>
+        </details>
+        <details class="faq-item">
+          <summary>ชิ้นส่วนรถยนต์ควรเลือกวัสดุอะไรดี?</summary>
+          <p>สำหรับชิ้นส่วนภายในรถที่โดนแดด คอนโซล หรือภายนอกรถ แนะนำ <strong>ASA</strong> เพราะทนรังสี UV และความร้อนสูงในรถเมืองไทยได้ดีที่สุด หากเป็นขายึดทั่วไปในจุดที่อากาศไม่ร้อนจัดเลือก <strong>PETG</strong> ได้ ส่วน <strong>PLA / PLA+</strong> เหมาะกับงานตั้งโชว์หรือพิมพ์เช็กระยะ (Test fit) ครับ</p>
+        </details>
+        <details class="faq-item">
+          <summary>ใช้เวลาผลิตกี่วัน และรับของอย่างไร?</summary>
+          <p>โดยทั่วไปใช้เวลาผลิตประมาณ 1–3 วันทำการขึ้นอยู่กับขนาดและจำนวนชิ้น สามารถจัดส่งทางขนส่งพัสดุทั่วประเทศ (คิดค่าส่งตามจริง) หรือนัดรับสินค้าได้ตามตกลงทางแชทครับ</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="font-display" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main);">
+        KaTak <span style="color: var(--orange-light);">3D Printing</span>
+      </div>
+      <p style="margin-top: 4px; font-size: 0.8rem;">บริการรับพิมพ์งาน 3 มิติ ต้นแบบ อะไหล่ และงานสั่งทำตามแบบ</p>
+      <div class="footer-links">
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" id="ft-fb">Facebook Page</a>
+        <a href="https://line.me/ti/p/~" target="_blank" rel="noopener noreferrer" id="ft-line">LINE: @katak3d</a>
+        <span id="ft-phone" style="color: var(--text-sub);">โทร: 0xx-xxx-xxxx</span>
+      </div>
+      <p style="font-size: 0.74rem; opacity: 0.75;">© <span id="ft-year">2026</span> KaTak 3D Printing. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="mobile-bar" id="mobile-bar">
+    <div>
+      <div class="mob-sub">ราคารวมโดยประมาณ</div>
+      <div class="mob-price tabular" id="mob-total">221 ฿</div>
+    </div>
+    <button type="button" class="btn btn-orange" id="mob-cta" style="min-height: 44px; padding: 8px 16px; font-size: 0.86rem;">
+      ดูสรุป / สั่งทำ
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">คัดลอกแล้ว</div>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่าข้อมูลร้านค้าและต้นทุนภายใน (แก้ไขจุดเดียวได้ที่นี่)
+    // *ข้อมูลต้นทุนทั้งหมดจะไม่ถูกแสดงบนหน้าจอให้ลูกค้าเห็น*
+    // =========================================================================
+    const SHOP_CONFIG = {
+      shopName: 'KaTak 3D Printing',
+      facebookUrl: 'https://www.facebook.com/', // ใส่ลิงก์เพจจริงแทนตรงนี้
+      lineId: '@katak3d',                       // ใส่ LINE ID จริงแทนตรงนี้
+      lineUrl: 'https://line.me/ti/p/~',        // ใส่ลิงก์แชท LINE จริงแทนตรงนี้
+      phone: '0xx-xxx-xxxx',                    // ใส่เบอร์โทรจริงแทนตรงนี้
+      elecRate: 5.0,                            // ค่าไฟ (บาท/หน่วย)
+      machinePrice: 4000,                       // ราคาเครื่องพิมพ์ (บาท)
+      paybackHr: 500,                           // เป้าคืนทุน (ชม.) -> 8.00 บาท/ชม.
+      laborMinBase: 30,                         // เวลาเตรียมงานชิ้นแรก (นาที)
+      laborRateHr: 50,                          // อัตราค่าแรง (บาท/ชม.) -> 25.00 บาทชิ้นแรก
+      extraLaborPerPc: 5,                       // ค่าเก็บงานต่อชิ้นถัดไป (บาท/ชิ้น)
+      dryerElec: 1.50,                          // ค่าอบเส้นต่อรอบ (PETG / ASA)
+      maintPerHr: 3.00,                         // ค่าซ่อมบำรุงต่อ ชม. ครองเครื่อง (บาท)
+      packPerOrder: 20.00,                      // ค่ากล่อง/แพ็กกิ้งต่อออเดอร์ (บาท)
+      markupPct: 50,                            // กำไรบวกเพิ่ม (%)
+      minOrder: 120,                            // ราคาขั้นต่ำต่อออเดอร์ (บาท)
+      materials: [
+        {
+          id: 'pla',
+          name: 'PLA',
+          desc: 'งานตั้งโชว์/ต้นแบบ สีสวย ไม่ทนแดดในรถ',
+          spoolPrice: 200,
+          spoolG: 1000,
+          density: 1.24,
+          printW: 120,
+          preheatMin: 0,
+          preheatW: 0,
+          failPct: 5,
+          useDryer: false,
+          badge: 'ประหยัดสุด',
+          heatNote: 'ไม่แนะนำในรถ'
+        },
+        {
+          id: 'plap',
+          name: 'PLA+',
+          desc: 'งานทั่วไป/ต้นแบบใช้งาน เหนียวกว่า PLA',
+          spoolPrice: 250,
+          spoolG: 1000,
+          density: 1.24,
+          printW: 120,
+          preheatMin: 0,
+          preheatW: 0,
+          failPct: 5,
+          useDryer: false,
+          badge: 'คุ้มค่าเริ่มต้น',
+          heatNote: 'ในร่ม/ไม่โดนแดด'
+        },
+        {
+          id: 'petg',
+          name: 'PETG',
+          desc: 'ชิ้นส่วนใช้งานทั่วไป ทนชื้นและสารเคมี',
+          spoolPrice: 300,
+          spoolG: 1000,
+          density: 1.27,
+          printW: 150,
+          preheatMin: 5,
+          preheatW: 200,
+          failPct: 10,
+          useDryer: true,
+          badge: 'ทนทานคุ้มราคา',
+          heatNote: 'ทนร้อนปานกลาง'
+        },
+        {
+          id: 'asa',
+          name: 'ASA',
+          desc: 'งานยานยนต์/กลางแจ้ง ทนแดด UV และความร้อน',
+          spoolPrice: 400,
+          spoolG: 1000,
+          density: 1.07,
+          printW: 200,
+          preheatMin: 30,
+          preheatW: 300,
+          failPct: 15,
+          useDryer: true,
+          badge: 'แนะนำงานรถยนต์',
+          heatNote: 'ทนแดด/ร้อนสูง'
+        }
+      ]
+    };
+
+    (function () {
+      const STRENGTH_MAP = {
+        standard: { label: 'มาตรฐาน', walls: 2, infill: 0.15, support: 0.05 },
+        strong: { label: 'แข็งแรง (แนะนำ)', walls: 4, infill: 0.25, support: 0.10 },
+        heavy: { label: 'ทนพิเศษ', walls: 5, infill: 0.45, support: 0.15 }
+      };
+
+      const state = {
+        mode: 'file', // 'file' | 'manual'
+        materialId: 'asa',
+        color: 'ดำ',
+        qty: 1,
+        strength: 'strong',
+        manualGrams: 100,
+        manualHours: 4,
+        manualLabel: 'ขนาดใหญ่ / ฝาครอบ',
+        files: [] // [{ id, name, triangles, volCm3, areaCm2, bbox }]
+      };
+
+      // 3D Preview state
+      let rotX = 0.55, rotY = -0.65, zoom = 1.0;
+      let dragging = false, lastX = 0, lastY = 0;
+
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function getMat(id) {
+        return SHOP_CONFIG.materials.find((m) => m.id === id) || SHOP_CONFIG.materials[3];
+      }
+
+      // Exact pricing formula matching specification
+      function calcPrice(mat, gPerPc, hrPerPc, qty) {
+        const totG = gPerPc * qty;
+        const totPrintHr = hrPerPc * qty;
+        const phHr = mat.preheatMin / 60;
+        const totMachHr = totPrintHr + phHr;
+        const fil = totG * (mat.spoolPrice / mat.spoolG);
+        const elec = (totPrintHr * (mat.printW / 1000) + phHr * (mat.preheatW / 1000)) * SHOP_CONFIG.elecRate;
+        const fail = (fil + elec) * (mat.failPct / 100);
+        const dep = totMachHr * (SHOP_CONFIG.machinePrice / SHOP_CONFIG.paybackHr);
+        const lab = (SHOP_CONFIG.laborMinBase / 60) * SHOP_CONFIG.laborRateHr + Math.max(0, qty - 1) * SHOP_CONFIG.extraLaborPerPc;
+        const dryer = mat.useDryer ? SHOP_CONFIG.dryerElec : 0;
+        const maint = totMachHr * SHOP_CONFIG.maintPerHr;
+        const pack = SHOP_CONFIG.packPerOrder;
+        const fullCost = fil + elec + fail + dep + lab + dryer + maint + pack;
+        const rawSell = fullCost * (1 + SHOP_CONFIG.markupPct / 100);
+        const finalSell = Math.max(rawSell, SHOP_CONFIG.minOrder);
+        const unitPrice = finalSell / qty;
+        return {
+          finalSell,
+          unitPrice,
+          totG,
+          totPrintHr,
+          minApplied: rawSell < SHOP_CONFIG.minOrder
+        };
+      }
+
+      function getEffectiveJob(mat) {
+        if (state.mode === 'file' && state.files.length > 0) {
+          let vol = 0, sa = 0;
+          state.files.forEach((f) => { vol += f.volCm3; sa += f.areaCm2; });
+          const st = STRENGTH_MAP[state.strength];
+          const wallThickCm = (st.walls * 0.42) / 10;
+          const effShell = Math.min(vol, sa * wallThickCm);
+          const printedVol = (effShell + Math.max(0, vol - effShell) * st.infill) * (1 + st.support);
+          const gPerPc = Math.max(1, printedVol * mat.density);
+          const hrPerPc = Math.max(0.25, printedVol / 14);
+          const label = state.files.length === 1 ? state.files[0].name : `${state.files.length} ไฟล์ (${state.files[0].name}...)`;
+          return { gPerPc, hrPerPc, label, hasFile: true };
+        }
+        return {
+          gPerPc: Math.max(1, state.manualGrams),
+          hrPerPc: Math.max(0.1, state.manualHours),
+          label: state.manualLabel || 'ระบุขนาดเอง',
+          hasFile: false
+        };
+      }
+
+      function formatLeadTime(totalPrintHr) {
+        if (totalPrintHr <= 4) return `~1 วันทำการ (~${totalPrintHr.toFixed(1)} ชม. พิมพ์)`;
+        if (totalPrintHr <= 12) return `~1–2 วันทำการ (~${totalPrintHr.toFixed(1)} ชม. พิมพ์)`;
+        if (totalPrintHr <= 28) return `~2–3 วันทำการ (~${totalPrintHr.toFixed(1)} ชม. พิมพ์)`;
+        return `~3–5 วันทำการ (~${totalPrintHr.toFixed(1)} ชม. พิมพ์)`;
+      }
+
+      function renderMaterials() {
+        const grid = $('mat-grid');
+        grid.innerHTML = SHOP_CONFIG.materials.map((m) => {
+          const job = getEffectiveJob(m);
+          const res = calcPrice(m, job.gPerPc, job.hrPerPc, state.qty);
+          const dispTotal = Math.round(res.finalSell);
+          const active = m.id === state.materialId ? 'active' : '';
+          const badgeCls = m.id === 'asa' ? 'mat-badge asa' : 'mat-badge';
+          return `
+            <button type="button" class="mat-card ${active}" data-mat="${m.id}">
+              <div>
+                <div class="mat-top">
+                  <span style="display:flex; align-items:center; gap:6px;">
+                    <span class="check-dot">✓</span>
+                    <span class="mat-name">${m.name}</span>
+                  </span>
+                  <span class="${badgeCls}">${m.badge}</span>
+                </div>
+                <div class="mat-desc">${m.desc}</div>
+              </div>
+              <div class="mat-bottom">
+                <span class="mat-heat">${m.heatNote}</span>
+                <span class="mat-price tabular">${dispTotal.toLocaleString('th-TH')} ฿</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.mat-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.materialId = btn.dataset.mat;
+            updateUI();
+          });
+        });
+      }
+
+      function updateUI() {
+        const mat = getMat(state.materialId);
+        const job = getEffectiveJob(mat);
+        const res = calcPrice(mat, job.gPerPc, job.hrPerPc, state.qty);
+        const single = calcPrice(mat, job.gPerPc, job.hrPerPc, 1);
+
+        const dispTotal = Math.round(res.finalSell);
+        const dispUnit = Math.round(res.unitPrice);
+        const savePerPc = Math.round(single.unitPrice - res.unitPrice);
+
+        $('out-total').textContent = dispTotal.toLocaleString('th-TH');
+        $('mob-total').textContent = `${dispTotal.toLocaleString('th-TH')} ฿`;
+        $('out-unit').textContent = `เฉลี่ยชิ้นละ ${dispUnit.toLocaleString('th-TH')} ฿`;
+        $('out-time-badge').textContent = `~${res.totPrintHr.toFixed(1)} ชม. พิมพ์`;
+
+        $('min-banner').classList.toggle('show', res.minApplied);
+
+        const saveBadge = $('save-badge');
+        if (state.qty >= 2 && savePerPc > 0) {
+          saveBadge.textContent = `ประหยัดเฉลี่ยชิ้นละ ${savePerPc.toLocaleString('th-TH')} บาท เมื่อพิมพ์พร้อมกัน`;
+          saveBadge.classList.add('show');
+        } else {
+          saveBadge.classList.remove('show');
+        }
+
+        $('sum-job').textContent = job.label;
+        $('sum-strength-row').classList.toggle('hidden', !(state.mode === 'file' && state.files.length > 0));
+        $('sum-strength').textContent = STRENGTH_MAP[state.strength].label;
+        $('sum-mat-color').textContent = `${mat.name} • ${state.color}`;
+        $('sum-weight').textContent = `${Math.round(res.totG).toLocaleString('th-TH')} ก.`;
+        $('sum-qty').textContent = `${state.qty.toLocaleString('th-TH')} ชิ้น`;
+        $('sum-lead').textContent = formatLeadTime(res.totPrintHr);
+
+        $('strength-wrap').classList.toggle('hidden', state.files.length === 0);
+
+        document.querySelectorAll('.q-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.q) === state.qty);
+        });
+
+        renderMaterials();
+      }
+
+      // ================= PURE JS STL & 3MF PARSERS =================
+      function unitScale(u) {
+        if (u === 'cm' || u === 'centimeter') return 10;
+        if (u === 'inch') return 25.4;
+        if (u === 'meter') return 1000;
+        if (u === 'foot') return 304.8;
+        if (u === 'micron') return 0.001;
+        return 1;
+      }
+
+      function parseBinarySTL(buffer) {
+        const dv = new DataView(buffer);
+        const count = dv.getUint32(80, true);
+        const tris = [];
+        let off = 84;
+        for (let i = 0; i < count; i++) {
+          off += 12;
+          const v0 = [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)]; off += 12;
+          const v1 = [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)]; off += 12;
+          const v2 = [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)]; off += 12;
+          off += 2;
+          tris.push([v0, v1, v2]);
+        }
+        return tris;
+      }
+
+      function parseASCIISTL(text) {
+        const tris = [];
+        const re = /vertex\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+        let v = [], m;
+        while ((m = re.exec(text)) !== null) {
+          v.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
+          if (v.length === 3) { tris.push(v); v = []; }
+        }
+        return tris;
+      }
+
+      function computeStats(tris, scale) {
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+        let vol = 0, area = 0;
+        for (let i = 0; i < tris.length; i++) {
+          const t = tris[i];
+          const ax = t[0][0] * scale, ay = t[0][1] * scale, az = t[0][2] * scale;
+          const bx = t[1][0] * scale, by = t[1][1] * scale, bz = t[1][2] * scale;
+          const cx = t[2][0] * scale, cy = t[2][1] * scale, cz = t[2][2] * scale;
+          if (ax < minX) minX = ax; if (ax > maxX) maxX = ax;
+          if (bx < minX) minX = bx; if (bx > maxX) maxX = bx;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (ay < minY) minY = ay; if (ay > maxY) maxY = ay;
+          if (by < minY) minY = by; if (by > maxY) maxY = by;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          if (az < minZ) minZ = az; if (az > maxZ) maxZ = az;
+          if (bz < minZ) minZ = bz; if (bz > maxZ) maxZ = bz;
+          if (cz < minZ) minZ = cz; if (cz > maxZ) maxZ = cz;
+
+          const c1x = by * cz - bz * cy, c1y = bz * cx - bx * cz, c1z = bx * cy - by * cx;
+          vol += (ax * c1x + ay * c1y + az * c1z) / 6;
+
+          const abx = bx - ax, aby = by - ay, abz = bz - az;
+          const acx = cx - ax, acy = cy - ay, acz = cz - az;
+          const nx = aby * acz - abz * acy, ny = abz * acx - abx * acz, nz = abx * acy - aby * acx;
+          area += 0.5 * Math.sqrt(nx * nx + ny * ny + nz * nz);
+        }
+        return {
+          volCm3: Math.abs(vol) / 1000,
+          areaCm2: area / 100,
+          bbox: { x: maxX - minX, y: maxY - minY, z: maxZ - minZ, minX, minY, minZ, maxX, maxY, maxZ }
+        };
+      }
+
+      async function readZipEntries(buffer) {
+        const dv = new DataView(buffer);
+        const bytes = new Uint8Array(buffer);
+        const len = buffer.byteLength;
+        let eocd = -1;
+        for (let i = len - 22; i >= Math.max(0, len - 65558); i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        }
+        if (eocd === -1) throw new Error('ไฟล์ .3MF ไม่ถูกต้อง');
+
+        const count = dv.getUint16(eocd + 10, true);
+        let cd = dv.getUint32(eocd + 16, true);
+        const dec = new TextDecoder();
+        const entries = {};
+        for (let i = 0; i < count; i++) {
+          if (dv.getUint32(cd, true) !== 0x02014b50) break;
+          const method = dv.getUint16(cd + 10, true);
+          const compSize = dv.getUint32(cd + 20, true);
+          const nLen = dv.getUint16(cd + 28, true);
+          const eLen = dv.getUint16(cd + 30, true);
+          const cLen = dv.getUint16(cd + 32, true);
+          const lOff = dv.getUint32(cd + 42, true);
+          const name = dec.decode(bytes.subarray(cd + 46, cd + 46 + nLen)).replace(/\\/g, '/');
+          entries[name] = { method, compSize, localOffset: lOff };
+          cd += 46 + nLen + eLen + cLen;
+        }
+        async function extractText(ent) {
+          const lh = ent.localOffset;
+          const ln = dv.getUint16(lh + 26, true);
+          const le = dv.getUint16(lh + 28, true);
+          const data = bytes.subarray(lh + 30 + ln + le, lh + 30 + ln + le + ent.compSize);
+          if (ent.method === 0) return dec.decode(data);
+          if (ent.method === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('เบราว์เซอร์นี้ไม่รองรับการแตกไฟล์ .3MF กรุณาใช้ไฟล์ .STL หรือสลับไปแท็บ "ไม่มีไฟล์ / เลือกขนาด"');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const buf = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+            return dec.decode(buf);
+          }
+          throw new Error('ไม่รองรับรูปแบบการบีบอัดในไฟล์ .3MF นี้');
+        }
+        return { entries, extractText };
+      }
+
+      async function parse3MF(buffer) {
+        const { entries, extractText } = await readZipEntries(buffer);
+        const key = Object.keys(entries).find((k) => k.toLowerCase().endsWith('3dmodel.model'));
+        if (!key) throw new Error('ไม่พบโมเดล 3D ในไฟล์ .3MF');
+        const doc = new DOMParser().parseFromString(await extractText(entries[key]), 'application/xml');
+        const scale = unitScale((doc.documentElement.getAttribute('unit') || 'millimeter').toLowerCase());
+        const tris = [];
+        const meshes = Array.from(doc.getElementsByTagName('*')).filter((el) => el.localName === 'mesh');
+        meshes.forEach((mesh) => {
+          const verts = [];
+          const els = mesh.getElementsByTagName('*');
+          for (let i = 0; i < els.length; i++) {
+            const el = els[i];
+            if (el.localName === 'vertex') {
+              verts.push([parseFloat(el.getAttribute('x')), parseFloat(el.getAttribute('y')), parseFloat(el.getAttribute('z'))]);
+            } else if (el.localName === 'triangle') {
+              const v1 = verts[parseInt(el.getAttribute('v1'), 10)];
+              const v2 = verts[parseInt(el.getAttribute('v2'), 10)];
+              const v3 = verts[parseInt(el.getAttribute('v3'), 10)];
+              if (v1 && v2 && v3) tris.push([v1, v2, v3]);
+            }
+          }
+        });
+        if (tris.length === 0) {
+          throw new Error('ไฟล์ .3MF นี้แยกไฟล์ย่อยหลายส่วน กรุณาส่งเป็นไฟล์ .STL หรือสลับไปเลือกขนาดคร่าวๆ');
+        }
+        return { triangles: tris, ...computeStats(tris, scale) };
+      }
+
+      async function handleFiles(fileList) {
+        const err = $('file-error');
+        err.classList.remove('show');
+        for (const file of fileList) {
+          const ext = file.name.split('.').pop().toLowerCase();
+          try {
+            const buf = await file.arrayBuffer();
+            let res;
+            if (ext === 'stl') {
+              let tris = [];
+              if (buf.byteLength >= 84) {
+                const n = new DataView(buf).getUint32(80, true);
+                if (buf.byteLength === 84 + n * 50) tris = parseBinarySTL(buf);
+              }
+              if (tris.length === 0) {
+                const txt = new TextDecoder().decode(buf);
+                if (!/solid/i.test(txt) || !/facet/i.test(txt)) throw new Error('ไฟล์ .STL เสียหายหรือไม่ถูกต้อง');
+                tris = parseASCIISTL(txt);
+              }
+              if (tris.length === 0) throw new Error('ไม่พบโมเดลสามเหลี่ยมในไฟล์ .STL');
+              res = { triangles: tris, ...computeStats(tris, 1) };
+            } else if (ext === '3mf') {
+              res = await parse3MF(buf);
+            } else {
+              throw new Error(`ไม่รองรับไฟล์ .${ext} กรุณาเลือกไฟล์ .STL หรือ .3MF`);
+            }
+            state.files.push({ id: Date.now() + Math.random(), name: file.name, ...res });
+          } catch (e) {
+            err.textContent = `${file.name}: ${e.message}`;
+            err.classList.add('show');
+          }
+        }
+        switchMode('file');
+        renderFiles();
+        draw3D();
+        updateUI();
+      }
+
+      function addSampleCube() {
+        const s = 50; // 50x50x50 mm
+        const p = [[0,0,0],[s,0,0],[s,s,0],[0,s,0],[0,0,s],[s,0,s],[s,s,s],[0,s,s]];
+        const idx = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[0,4,7],[0,7,3],[1,2,6],[1,6,5]];
+        const tris = idx.map((t) => [p[t[0]], p[t[1]], p[t[2]]]);
+        const stats = computeStats(tris, 1);
+        state.files = [{ id: Date.now(), name: 'ตัวอย่างกล่อง_5x5x5ซม.stl', triangles: tris, ...stats }];
+        $('file-error').classList.remove('show');
+        switchMode('file');
+        renderFiles();
+        draw3D();
+        updateUI();
+        $('step-1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('โหลดตัวอย่างชิ้นงาน 5×5×5 ซม. เรียบร้อย');
+      }
+
+      function renderFiles() {
+        const list = $('file-list');
+        if (state.files.length === 0) {
+          list.innerHTML = '';
+          $('preview-box').classList.remove('show');
+          return;
+        }
+        list.innerHTML = state.files.map((f, idx) => `
+          <div class="file-item">
+            <div>
+              <div class="file-item-name">${f.name}</div>
+              <div class="file-item-meta tabular">${f.bbox.x.toFixed(1)}×${f.bbox.y.toFixed(1)}×${f.bbox.z.toFixed(1)} มม. • ${f.volCm3.toFixed(1)} ซม.³</div>
+            </div>
+            <button type="button" class="btn-remove" data-rm="${idx}">ลบ</button>
+          </div>
+        `).join('');
+        list.querySelectorAll('.btn-remove').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.files.splice(Number(btn.dataset.rm), 1);
+            renderFiles();
+            draw3D();
+            updateUI();
+          });
+        });
+        $('preview-box').classList.add('show');
+      }
+
+      // ================= 3D CANVAS PREVIEW =================
+      function draw3D() {
+        if (state.files.length === 0) return;
+        const cv = $('preview3d');
+        const rect = cv.parentElement.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.round(rect.width * dpr);
+        cv.height = Math.round(rect.height * dpr);
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const f = state.files[state.files.length - 1];
+        $('preview-name').textContent = f.name;
+        $('preview-dims').textContent = `ขนาด: ${f.bbox.x.toFixed(1)}×${f.bbox.y.toFixed(1)}×${f.bbox.z.toFixed(1)} มม.`;
+        $('preview-vol').textContent = `ปริมาตรสุทธิ: ${f.volCm3.toFixed(1)} ซม.³`;
+
+        const cx = (f.bbox.minX + f.bbox.maxX) / 2;
+        const cy = (f.bbox.minY + f.bbox.maxY) / 2;
+        const cz = (f.bbox.minZ + f.bbox.maxZ) / 2;
+        const maxD = Math.max(f.bbox.x, f.bbox.y, f.bbox.z, 1);
+        const sc = (Math.min(w, h) * 0.58) / maxD * zoom;
+        const cY = Math.cos(rotY), sY = Math.sin(rotY);
+        const cX = Math.cos(rotX), sX = Math.sin(rotX);
+
+        const proj = (p) => {
+          const x = p[0] - cx, y = p[1] - cy, z = p[2] - cz;
+          const rx = x * cY - y * sY, ry = x * sY + y * cY;
+          return [w / 2 + rx * sc, h / 2 - (ry * cX - z * sX) * sc, ry * sX + z * cX];
+        };
+
+        // Cyan print bed grid
+        ctx.strokeStyle = 'rgba(25, 200, 230, 0.24)';
+        ctx.lineWidth = 1;
+        const gs = maxD * 0.85;
+        for (let i = -3; i <= 3; i++) {
+          const t = (i / 3) * gs;
+          const a = proj([cx + t, cy - gs, f.bbox.minZ]);
+          const b = proj([cx + t, cy + gs, f.bbox.minZ]);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          const c = proj([cx - gs, cy + t, f.bbox.minZ]);
+          const d = proj([cx + gs, cy + t, f.bbox.minZ]);
+          ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+        }
+
+        const tris = f.triangles;
+        const step = Math.max(1, Math.ceil(tris.length / 2600));
+        const faces = [];
+        for (let i = 0; i < tris.length; i += step) {
+          const t = tris[i];
+          const p0 = proj(t[0]), p1 = proj(t[1]), p2 = proj(t[2]);
+          const nz = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+          const shade = nz >= 0 ? 0.95 : 0.45;
+          faces.push({ p0, p1, p2, z: (p0[2] + p1[2] + p2[2]) / 3, shade });
+        }
+        faces.sort((a, b) => a.z - b.z);
+        for (let i = 0; i < faces.length; i++) {
+          const fc = faces[i];
+          ctx.fillStyle = `rgb(${Math.round(35 * fc.shade + 15)}, ${Math.round(180 * fc.shade + 25)}, ${Math.round(215 * fc.shade + 20)})`;
+          ctx.strokeStyle = 'rgba(7, 15, 28, 0.25)';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(fc.p0[0], fc.p0[1]);
+          ctx.lineTo(fc.p1[0], fc.p1[1]);
+          ctx.lineTo(fc.p2[0], fc.p2[1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      function switchMode(mode) {
+        state.mode = mode;
+        const isFile = mode === 'file';
+        $('tab-file-btn').classList.toggle('active', isFile);
+        $('tab-file-btn').setAttribute('aria-selected', String(isFile));
+        $('tab-manual-btn').classList.toggle('active', !isFile);
+        $('tab-manual-btn').setAttribute('aria-selected', String(!isFile));
+        $('panel-file').classList.toggle('hidden', !isFile);
+        $('panel-manual').classList.toggle('hidden', isFile);
+        updateUI();
+        if (isFile && state.files.length > 0) draw3D();
+      }
+
+      function copySummary() {
+        const mat = getMat(state.materialId);
+        const job = getEffectiveJob(mat);
+        const res = calcPrice(mat, job.gPerPc, job.hrPerPc, state.qty);
+        const dispTotal = Math.round(res.finalSell);
+        const dispUnit = Math.round(res.unitPrice);
+        const contact = $('cust-contact').value.trim();
+        const note = $('cust-note').value.trim();
+
+        const lines = [
+          `สวัสดีครับ สนใจสั่งพิมพ์งาน 3 มิติ — ${SHOP_CONFIG.shopName}`,
+          `• ชิ้นงาน / ขนาด: ${job.label}`,
+        ];
+        if (state.mode === 'file' && state.files.length > 0) {
+          lines.push(`• ความแข็งแรง: ${STRENGTH_MAP[state.strength].label}`);
+        }
+        lines.push(`• วัสดุ: ${mat.name} (${mat.heatNote})`);
+        lines.push(`• สี: ${state.color}`);
+        lines.push(`• จำนวน: ${state.qty} ชิ้น`);
+        lines.push(`• น้ำหนักโดยประมาณ: ${Math.round(res.totG)} กรัม`);
+        lines.push(`• ราคาประเมินเบื้องต้น: ${dispTotal.toLocaleString('th-TH')} บาท (เฉลี่ยชิ้นละ ${dispUnit.toLocaleString('th-TH')} บาท)`);
+        if (contact) lines.push(`• ชื่อผู้ติดต่อ/รุ่นรถ: ${contact}`);
+        if (note) lines.push(`• หมายเหตุ: ${note}`);
+        lines.push(`(ราคายังไม่รวมค่าจัดส่ง — จะส่งไฟล์ในแชทนี้ครับ)`);
+        const text = lines.join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('คัดลอกสรุปแล้ว! นำไปวางส่งทางแชทเพจหรือ LINE ได้เลย');
+        } catch (e) {
+          showToast('คัดลอกไม่สำเร็จ กรุณาลองอีกครั้ง');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ================= INITIALIZE & BINDINGS =================
+      $('link-fb').href = SHOP_CONFIG.facebookUrl;
+      $('ft-fb').href = SHOP_CONFIG.facebookUrl;
+      $('link-line').href = SHOP_CONFIG.lineUrl;
+      $('ft-line').href = SHOP_CONFIG.lineUrl;
+      $('ft-line').textContent = `LINE: ${SHOP_CONFIG.lineId}`;
+      $('ft-phone').textContent = `โทร: ${SHOP_CONFIG.phone}`;
+      $('ft-year').textContent = new Date().getFullYear();
+      $('print-date').textContent = `วันที่ออกใบประเมิน: ${new Date().toLocaleDateString('th-TH')}`;
+
+      $('tab-file-btn').addEventListener('click', () => switchMode('file'));
+      $('tab-manual-btn').addEventListener('click', () => switchMode('manual'));
+      $('btn-hero-sample').addEventListener('click', addSampleCube);
+      $('btn-sample-cube').addEventListener('click', addSampleCube);
+
+      const dz = $('dropzone');
+      const fi = $('file-input');
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); }
+      });
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault(); dz.classList.remove('drag-over');
+        if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+      });
+      fi.addEventListener('change', (e) => {
+        if (e.target.files) handleFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      // 3D pointer drag
+      const cv = $('preview3d');
+      cv.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.012;
+        rotX += (e.clientY - lastY) * 0.012;
+        lastX = e.clientX; lastY = e.clientY;
+        draw3D();
+      });
+      cv.addEventListener('pointerup', () => { dragging = false; });
+      cv.addEventListener('pointercancel', () => { dragging = false; });
+      cv.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.4, Math.min(3.5, zoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+        draw3D();
+      }, { passive: false });
+      $('btn-zoom-in').addEventListener('click', () => { zoom = Math.min(3.5, zoom * 1.2); draw3D(); });
+      $('btn-zoom-out').addEventListener('click', () => { zoom = Math.max(0.4, zoom / 1.2); draw3D(); });
+      $('btn-reset-view').addEventListener('click', () => { rotX = 0.55; rotY = -0.65; zoom = 1.0; draw3D(); });
+      window.addEventListener('resize', draw3D);
+
+      // Strength
+      $('strength-grid').querySelectorAll('.choice-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.strength = btn.dataset.strength;
+          $('strength-grid').querySelectorAll('.choice-card').forEach((b) => b.classList.toggle('active', b === btn));
+          updateUI();
+        });
+      });
+
+      // Manual size presets
+      $('size-grid').querySelectorAll('.choice-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.manualGrams = parseFloat(btn.dataset.g);
+          state.manualHours = parseFloat(btn.dataset.h);
+          state.manualLabel = btn.dataset.label;
+          $('manual-g').value = state.manualGrams;
+          $('manual-h').value = state.manualHours;
+          $('size-grid').querySelectorAll('.choice-card').forEach((b) => b.classList.toggle('active', b === btn));
+          updateUI();
+        });
+      });
+
+      $('btn-toggle-slicer').addEventListener('click', () => {
+        const panel = $('manual-slicer');
+        const show = !panel.classList.contains('show');
+        panel.classList.toggle('show', show);
+        $('slicer-chevron').textContent = show ? '▴' : '▾';
+      });
+
+      $('manual-g').addEventListener('input', (e) => {
+        state.manualGrams = Math.max(1, parseFloat(e.target.value) || 1);
+        state.manualLabel = 'ระบุขนาดเอง';
+        $('size-grid').querySelectorAll('.choice-card').forEach((b) => b.classList.remove('active'));
+        updateUI();
+      });
+      $('manual-h').addEventListener('input', (e) => {
+        state.manualHours = Math.max(0.1, parseFloat(e.target.value) || 0.1);
+        state.manualLabel = 'ระบุขนาดเอง';
+        $('size-grid').querySelectorAll('.choice-card').forEach((b) => b.classList.remove('active'));
+        updateUI();
+      });
+
+      // Swatches
+      $('swatch-row').querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.color = btn.dataset.color;
+          $('swatch-row').querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          updateUI();
+        });
+      });
+
+      // Quantity
+      function setQty(q) {
+        state.qty = Math.min(500, Math.max(1, Math.floor(parseInt(q, 10) || 1)));
+        $('qty-input').value = state.qty;
+        updateUI();
+      }
+      $('qty-minus').addEventListener('click', () => setQty(state.qty - 1));
+      $('qty-plus').addEventListener('click', () => setQty(state.qty + 1));
+      $('qty-input').addEventListener('input', (e) => setQty(e.target.value));
+      $('qty-presets').querySelectorAll('.q-btn').forEach((b) => {
+        b.addEventListener('click', () => setQty(b.dataset.q));
+      });
+
+      // Actions
+      $('btn-copy').addEventListener('click', copySummary);
+      $('btn-print').addEventListener('click', () => window.print());
+      $('mob-cta').addEventListener('click', () => {
+        $('step-3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Initial render
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
